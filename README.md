@@ -120,6 +120,7 @@ This stack is flexible, solid and works well for wordpress hosting. Getting the 
     │   │       ├── common-proxy-timeout.conf
     │   │       ├── common-vhost.conf
     │   │       ├── letsencrypt-acme-challenge.conf
+    │   │       ├── proxy-forwarded.conf
     │   │       ├── real-ip-cloudflare.conf
     │   │       ├── real-ip-fastly.conf
     │   │       ├── wordpress.conf
@@ -168,6 +169,7 @@ This stack is flexible, solid and works well for wordpress hosting. Getting the 
 - install nginx mainline
   - run nginx as `www-data` and not `nginx` (this is why it overrides [/etc/nginx/nginx.conf](./root-fs/etc/nginx/nginx.conf))
   - [/etc/nginx/snippets/common-proxy.conf](./root-fs/etc/nginx/snippets/common-proxy.conf) passes IP, Authentication, Schema and other headers to [/etc/apache2/conf-available/ng-lamp.conf](./root-fs/etc/apache2/conf-available/ng-lamp.conf)
+    - forwarded headers come from one snippet, [/etc/nginx/snippets/proxy-forwarded.conf](./root-fs/etc/nginx/snippets/proxy-forwarded.conf): protocol = `X-Forwarded-Proto` only (Apache `HTTPS=on`, Varnish cache key), client IP = `X-Real-Ip` (consumed by `mod_remoteip`, so absent in PHP: use `REMOTE_ADDR`) + `X-Forwarded-For`
 - installs munin and netdata monitoring
 - making sure virtual host `localhost` is only accessible to munin
 - nginx ratelimit to requests made to apache backend. [100 req then slowed to 1/s](./root-fs/etc/nginx/conf.d/wordpress.conf.skel#L61)
